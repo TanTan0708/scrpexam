@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'admin123@scrpexam.com';
+    }
+
+    function isStudent() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          'ehrenbalina@gmail.com',
+          'ancognicolemariee@gmail.com',
+          'paladinnash96@gmail.com',
+          'arwenjover17@gmail.com',
+          'janelleroxanne4@gmail.com',
+          'lynessasamelsimbajon@gmail.com',
+          'romorill2003@gmail.com',
+          'ethanjeffmernilo@gmail.com',
+          'southcotabato.review@gmail.com'
+        ];
+    }
+
+    // When each test opens (in UTC). Philippine time is UTC+8, so 8:00 AM PH = 12:00 AM UTC.
+    function opensAt(id) {
+      return id == 'basic'      ? timestamp.date(2026, 12, 5)
+           : id == 'ecology'    ? timestamp.date(2026, 12, 5) + duration.time(2, 0, 0, 0)
+           : id == 'physiology' ? timestamp.date(2026, 12, 5) + duration.time(5, 0, 0, 0)
+           : id == 'virology'   ? timestamp.date(2026, 12, 5) + duration.time(7, 0, 0, 0)
+           : id == 'food'       ? timestamp.date(2026, 12, 6)
+           :                      timestamp.date(2026, 12, 6) + duration.time(2, 0, 0, 0);
+    }
+
+    function previousTest(id) {
+      return id == 'ecology'    ? 'basic'
+           : id == 'physiology' ? 'ecology'
+           : id == 'virology'   ? 'physiology'
+           : id == 'food'       ? 'virology'
+           :                      'food';
+    }
+
+    // the first test has no previous test
+    function previousDone(id) {
+      return id == 'basic'
+        || get(/databases/$(database)/documents/attempts/$(request.auth.uid + '_' + previousTest(id))).data.submitted == true;
+    }
+
+    function canOpen(id) {
+      return request.time >= opensAt(id) && previousDone(id);
+    }
+
+    // questions: only readable once the test is unlocked
+    match /tests/{id} {
+      allow read: if isAdmin() || (isStudent() && canOpen(id));
+    }
+
+    // answer keys: admin only
+    match /answerKeys/{id} {
+      allow read: if isAdmin();
+    }
+
+    match /attempts/{attemptId} {
+      allow read: if isAdmin() || (isStudent() && resource.data.uid == request.auth.uid);
+
+      allow create: if isStudent()
+        && request.resource.data.uid == request.auth.uid
+        && attemptId == request.auth.uid + '_' + request.resource.data.testId
+        && request.resource.data.submitted == false
+        && canOpen(request.resource.data.testId);
+
+      // can't edit after submitting, can't reset the start time, can't lower the focus counter
+      allow update: if isStudent()
+        && resource.data.uid == request.auth.uid
+        && resource.data.submitted == false
+        && request.resource.data.startedAt == resource.data.startedAt
+        && request.resource.data.focusLosses >= resource.data.focusLosses;
+    }
+
+    // used to get the real time from the server
+    match /clock/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}

@@ -4,13 +4,21 @@ import { getFirestore } from "firebase/firestore";
 
 // Paste YOUR config here (Firebase console > Project settings > Your apps > Web app)
 const firebaseConfig = {
-  apiKey: "PASTE_HERE",
-  authDomain: "PASTE_HERE",
-  projectId: "PASTE_HERE",
-  storageBucket: "PASTE_HERE",
-  messagingSenderId: "PASTE_HERE",
-  appId: "PASTE_HERE",
+
+  apiKey: "AIzaSyAXKA86NiUdsiQ01PNDLg5DQB9SIBMa5p8",
+
+  authDomain: "scrpexam.firebaseapp.com",
+
+  projectId: "scrpexam",
+
+  storageBucket: "scrpexam.firebasestorage.app",
+
+  messagingSenderId: "928440102449",
+
+  appId: "1:928440102449:web:75e09b791a8f6abe20af10"
+
 };
+
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);

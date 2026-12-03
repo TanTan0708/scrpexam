@@ -1,12 +1,13 @@
 // Run ONCE from your computer:  node scripts/seed.js
 // It reads the mock exam .md files in /data and uploads them to Firestore.
-const admin = require("firebase-admin");
+const { initializeApp, cert } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
 const fs = require("fs");
 const path = require("path");
-const { parseQuestions, parseKey, parseSimpleKey } = require("./parse");
+const { parseQuestions, parseKey, parseSimpleKey } = require("./parse.cjs");
 
-admin.initializeApp({ credential: admin.credential.cert(require("../serviceAccountKey.json")) });
-const db = admin.firestore();
+initializeApp({ credential: cert(require("../serviceAccountKey.json")) });
+const db = getFirestore();
 
 const EXAMS = [
   { id: "basic", title: "Basic Microbiology", file: "basic_microbiology_mock_examination.md" },

@@ -9,6 +9,7 @@ export const WHITELIST = [
   "romorill2003@gmail.com",
   "ethanjeffmernilo@gmail.com",
   "southcotabato.review@gmail.com",
+  "lenniecabantac@gmail.com",
 ];
 
 export const ADMIN_EMAIL = "admin123@scrpexam.com";

@@ -37,6 +37,9 @@ export default function Dashboard({ user }) {
     const previous = TESTS[index - 1];
     const previousDone = !previous || attempts[previous.id]?.submitted;
     const isOpen = time >= new Date(test.opensAt).getTime();
+    const isClosed = time >= new Date(test.closesAt).getTime();
+    if (isClosed && !attempts[test.id]) return { state: "locked", note: "Closed" };
+    if (isClosed) return { state: "open", note: "Time is up - click to submit your answers" };
 
     if (!isOpen) return { state: "locked", note: "Opens " + test.day + ", " + test.time.split(" - ")[0] };
     if (!previousDone) return { state: "locked", note: "Finish " + previous.title + " first" };

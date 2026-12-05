@@ -92,9 +92,13 @@ export default function Exam({ user }) {
     if (status !== "ready") return;
 
     function tick() {
-      const left = EXAM_MINUTES * 60 - Math.floor((now() - startedAt.current) / 1000);
+      const deadline = Math.min(
+    	startedAt.current + EXAM_MINUTES * 60 * 1000,
+    	new Date(test.closesAt).getTime()
+      );
+      const left = Math.floor((deadline - now()) / 1000);
       setSecondsLeft(Math.max(left, 0));
-      if (left <= 0) submit(); // time is up, send it automatically
+      if (left <= 0) submit();
     }
     tick();
     const id = setInterval(tick, 1000);
